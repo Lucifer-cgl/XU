@@ -12,6 +12,10 @@ public/generated/
 /scripts/publish-release.ps1
 /scripts/test-release-manifest.mjs
 
+# Release 发布本地索引：哈希缓存与已下架附件映射，含原始文件名，不要提交。
+/release-hashes.json
+/release-archive.json
+
 # Local-only Git helpers
 /push-content.cmd
 /push-all.cmd

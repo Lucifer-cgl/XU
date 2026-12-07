@@ -42,7 +42,7 @@ XU 的策略是：**内容进入 Git，索引在构建时生成，阅读与下�
 - DOMPurify 清理、CSP 和基础安全响应头。
 - GitHub Actions 内容检查与 Cloudflare Git 自动部署。
 - 无后端、无数据库、无用户账户、无服务端 ZIP/PDF 任务。
-- Release 附件清单：扫描本地 `release-staging/` 后生成树形目录、大小和 SHA-256，不把大资料提交进 Git 历史。
+- Release 附件清单：扫描本地 `release-staging/` 后生成树形目录、大小和 SHA-256，不把大资料提交进 Git 历史；发布按内容哈希增量上传，只传新增或改动的文件。
 - 公共附件按需打开：附件仍只发布到 GitHub Release；浏览器会检测 GitHub 直连能力并实测可达的加速线路。GitHub 可直连时，原文件下载直接走 GitHub；无法直连时才选择加速线路。页面内预览失败时依次切换，最终回退到 Cloudflare 同源入口。
 - PDF/TXT 在页面内绘制或显示；超过 80 MB 的 PDF 提供原文件下载，DOCX/XLSX 等保留在线预览或下载入口。
 - 首页是独立导航入口，只提供 `NOTE` 与 `RESOURCE` 两个大选项：NOTE 保留左右目录阅读，RESOURCE 使用无侧栏的文件资料库界面。
@@ -165,6 +165,8 @@ XU/
 │   ├── build-release-manifest.mjs # Release 附件扫描、哈希与树形清单
 ├── release-staging/             # 本地暂存大文件，已忽略，不提交到仓库
 ├── release-resources.json       # 已发布附件的树形目录、地址与 SHA-256（需要提交）
+├── release-archive.json         # 本地已下架附件索引，找回时按附件名定位（不提交）
+├── release-hashes.json          # 本地哈希缓存，跳过未改动文件（不提交）
 ├── public/
 │   ├── _headers                 # 缓存与安全响应头
 │   ├── release-mirrors.json     # 基础镜像与在线候选名单来源
@@ -199,9 +201,15 @@ Release：xu-0123456789abcdef-a1b2c3d4e5f67890.pdf（示意）
 
 发布是可续传的：`release-resources.json` 中每条文件记录的 `uploaded` 就是发布标记。脚本先按内容哈希核对 GitHub 已有附件，上传成功并校验后立即保存标记和实际下载地址；中途失败后重跑，只处理未标记或内容已变化的文件。移动文件会更新逻辑路径，相同内容可复用远端附件；删除本地文件后重新扫描，其目录条目和标记会一起消失，但不会自动删除 Release 中的旧附件，避免断开历史链接。0 字节文件、非法扩展名和新附件名冲突会在上传前报错。
 
+新增或修改几个文件时，脚本只上传这几个：先按内容 SHA-256 与 Release 已有附件比对，命中就直接复用远端地址，不会重传全部资料。扫描默认按“路径 + 大小 + 修改时间”复用本地的 `release-hashes.json`，只有新增或改动过的文件才重新计算哈希；需要强制全量重算时加 `-NoCache` 或设置 `XU_RELEASE_NO_CACHE=1`。
+
+删除本地文件或替换内容属于“软下架”：清单不再引用该附件，但 Release 里的原文件保留，脚本把它的原始路径、附件名、SHA-256、大小和原因（`deleted` 或 `replaced`）写进本地的 `release-archive.json`。这份索引已忽略、不进入仓库，只在本机用于将来找回——需要某份下架资料时按 `assetName` 直接下载即可，不必把 Release 里的全部附件重新下载比对；因为名单不公开，也不会把已下架的资料清单暴露出去。若确实要让附件本体失效，仍要手工执行 `gh release delete-asset`。
+
+为防止误操作，`release-staging/` 意外为空而已提交清单里仍有条目时，生成步骤会直接报错并保留原清单；确认要清空必须显式设置 `XU_ALLOW_EMPTY=1`（或加 `-AllowEmpty`）。发布目标 Tag 变化时同样会先提示确认——换 Tag 等于换下载地址，清单里所有附件都会失去发布标记并整套重传，确认继续时加 `-AllowRetag`。
+
 GitHub 的 Release 页面还会把自动生成的 `Source code (zip)` 和 `Source code (tar.gz)` 算进页面显示的总数；它们不是 `release-staging/` 上传的资料。实际资料数量以 `release-resources.json` 和 Release API 的附件列表为准。
 
-网页构建时会把已提交清单复制到静态产物；部署机没有 `release-staging/` 时沿用已提交清单，本地目录存在但为空时则会生成空目录。访客不需要安装 Git、Node 或 GitHub CLI，网页首屏只加载索引，不下载全部资料。
+网页构建时会把已提交清单复制到静态产物；部署机没有 `release-staging/` 时沿用已提交清单，本地目录存在但为空而已提交清单仍有条目时则拒绝覆盖，避免误清空资料库。访客不需要安装 Git、Node 或 GitHub CLI，网页首屏只加载索引，不下载全部资料。
 
 如果希望一键完成“上传 Release → 更新目录 → 提交并推送”，在仓库根目录运行 `push-release.cmd`。它会先执行 Release 发布脚本，再提交 `release-resources.json`、界面和发布逻辑相关变化。该脚本是本地维护工具，不进入仓库。
 
@@ -211,7 +219,15 @@ GitHub 的 Release 页面还会把自动生成的 `Source code (zip)` 和 `Sourc
 npm run release:manifest
 ```
 
-未标记为已上传的文件即使设置了 `XU_RELEASE_BASE_URL`，下载地址仍留空，网页显示“等待发布”；成功发布后才写入真实地址。后续本地扫描会保留内容未变化且发布目标相同的标记，移除已删除文件的记录。
+未标记为已上传的文件即使设置了 `XU_RELEASE_BASE_URL`，下载地址仍留空，网页显示“等待发布”；成功发布后才写入真实地址。后续本地扫描会保留内容未变化且发布目标相同的标记，移除已删除文件的记录，并把被移除的附件写入本地下架索引 `release-archive.json`。
+
+想先确认这次会传哪些文件、又不想改动任何东西，可运行演练模式：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\publish-release.ps1 -DryRun
+```
+
+它会完成扫描、读取 Release 附件列表并列出待上传清单，然后直接退出，既不修改 `release-resources.json`，也不上传任何文件。
 
 ## 添加一门课程
 
