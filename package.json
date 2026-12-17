@@ -8,6 +8,7 @@
     "release:manifest": "node scripts/build-release-manifest.mjs",
     "dev": "npm run content:build && vite",
     "preview:local": "npm run build && vite preview --host 127.0.0.1 --port 5175 --open",
+    "preview:dist": "vite preview --host 127.0.0.1 --port 5175 --open",
     "build": "npm run content:build && vite build && node scripts/build-workspace.mjs",
     "preview": "vite preview"
   },

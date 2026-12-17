@@ -76,7 +76,7 @@ XU 可以连接独立下载的 `XU-Office-Editor` 目录，把其中约 250 MiB 
 
 ## 本地预览
 
-双击仓库根目录下的 `preview-local.cmd`，或运行 `npm run preview:local`，即可先生成与线上一致的 `dist`，再启动只供本机访问的静态预览页并自动打开浏览器。`dist` 和临时内容目录都被 `.gitignore` 忽略，不会推送或发布到网页仓库；Office 编辑器运行包仍然保持在独立仓库中。
+双击仓库根目录下的 `preview-local.cmd`，或运行 `npm run preview:local`，即可先生成与线上一致的 `dist`，再启动只供本机访问的静态预览页并自动打开浏览器。如果 `dist` 已经是最新产物、只想直接查看而不重新打包，双击 `preview-dist.cmd`（或运行 `npm run preview:dist`）即可直接预览现有 `dist`；缺少 `dist` 时会提示先用 `build-dist.cmd` 构建。`dist` 和临时内容目录都被 `.gitignore` 忽略，不会推送或发布到网页仓库；Office 编辑器运行包仍然保持在独立仓库中。
 
 ## 两块内容区域
 
@@ -297,6 +297,7 @@ npm run preview
 | `npm run dev` | 生成内容后启动本地开发服务器 |
 | `npm run build` | 生成 `dist/` 正式静态站点 |
 | `npm run preview` | 本地预览正式构建结果 |
+| `npm run preview:dist` | 不重新打包，直接本地预览现有 `dist/` |
 
 正式构建不输出 source map；它们不参与线上运行，关闭后可减小 `dist/` 和静态托管上传体积。开发时仍可使用 Vite 开发服务器定位源码问题。
 
