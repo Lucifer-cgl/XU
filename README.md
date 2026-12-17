@@ -50,18 +50,17 @@ XU 的策略是：**内容进入 Git，索引在构建时生成，阅读与下�
 
 ## 墟 · AI Assistant
 
-XU 提供可选的浏览器配套工具 [XU-AI-Assistant](https://github.com/Lucifer-cgl/XU-AI-Assistant)。它不是新的 AI 模型，而是帮助访客在阅读 XU 时调用自己已经登录的 ChatGPT、Gemini、DeepSeek、通义千问或豆包账号。
+XU 提供可选的浏览器配套工具 [XU-AI-Assistant](https://github.com/Lucifer-cgl/XU-AI-Assistant)。它不是新的 AI 模型，也不是共享账号，而是在阅读 XU 时使用访客自己配置的 OpenAI 兼容文本模型和本机 Kokoro 的旁白工具。
 
-- 可读取用户选中的文字、当前章节或整篇文章；
-- 发送前展示完整预览，由用户决定是否继续；
-- 页面“墟”入口可自由拖动并记住位置；
-- 打开助手时默认收起本文目录，但仍可通过分栏图标手动展开；
-- 文章内容、用户提问和组合提示词均可按需复制；
-- 宽屏设备按显示器可用区域自动排列为 XU 左侧约 70%、AI 右侧约 30%，关闭 AI 后恢复 XU 原窗口；
-- 不要求 API Key，不保存账号、密码、文章或对话记录；
-- 所有处理均在访客浏览器中完成，不增加 XU 的服务器、数据库或模型费用。
+- 在 XU 笔记页打开侧栏，自动识别当前课程、笔记和小节；
+- 检索本课程的其他 Markdown 笔记，回答带可点击引用和 KaTeX 公式；
+- 支持历史问答、回答缓存、阶段耗时显示，以及“仅当前笔记/整个课程”两种检索范围；
+- 回答下方可以生成 3～5 个镜头的代码模板微动画，支持本机 Kokoro 旁白、进度条、同步悬浮小窗和直接导出 MP4；
+- 侧栏有独立的浅色/夜间配色，不跟随浏览器主题；
+- 文本模型需要访客自己的 API Key；语音合成使用本机 Kokoro，不需要 API Key；
+- 本地 Node 服务只监听本机，API Key、记录和缓存保存在访客自己的数据目录；XU 不增加后端、数据库或持续计算任务。
 
-安装、更新、数据保存位置及常见问题见 XU 站内文章《墟 · AI Assistant：安装与使用》，源文件位于 [`content/自我介绍/墟-AI Assistant：安装与使用.md`](content/自我介绍/墟-AI%20Assistant：安装与使用.md)。
+安装、更新、数据保存位置及常见问题见 XU 站内文章《墟 · AI Assistant：安装与使用》，源文件位于 [`content/自我介绍/墟-AI Assistant：安装与使用.md`](content/自我介绍/墟-AI%20Assistant：安装与使用.md)。最新发布包在 [GitHub Releases](https://github.com/Lucifer-cgl/XU-AI-Assistant/releases/latest) 的附件中。
 
 ## XU 本地文档工作台
 
