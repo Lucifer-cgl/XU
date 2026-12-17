@@ -55,9 +55,9 @@ XU 提供可选的浏览器配套工具 [XU-AI-Assistant](https://github.com/Luc
 - 在 XU 笔记页打开侧栏，自动识别当前课程、笔记和小节；
 - 检索本课程的其他 Markdown 笔记，回答带可点击引用和 KaTeX 公式；
 - 支持历史问答、回答缓存、阶段耗时显示，以及“仅当前笔记/整个课程”两种检索范围；
-- 回答下方可以生成 3～5 个镜头的代码模板微动画，支持本机 Kokoro 旁白、进度条、同步悬浮小窗和直接导出 MP4；
+- 回答下方可以生成 3～5 个镜头的代码模板微动画，涉及坐标图的回答会优先画曲线和交点；支持本机 Kokoro 旁白、进度条、同步悬浮小窗和直接导出 MP4；
+- 文本模型可以保存多个并在任务分配里切换；文本模型需要访客自己的 API Key；语音合成默认使用本机 Kokoro，不需要 API Key，不可用时尝试文本模型的音频接口；
 - 侧栏有独立的浅色/夜间配色，不跟随浏览器主题；
-- 文本模型需要访客自己的 API Key；语音合成使用本机 Kokoro，不需要 API Key；
 - 本地 Node 服务只监听本机，API Key、记录和缓存保存在访客自己的数据目录；XU 不增加后端、数据库或持续计算任务。
 
 安装、更新、数据保存位置及常见问题见 XU 站内文章《墟 · AI Assistant：安装与使用》，源文件位于 [`content/自我介绍/墟-AI Assistant：安装与使用.md`](content/自我介绍/墟-AI%20Assistant：安装与使用.md)。最新发布包在 [GitHub Releases](https://github.com/Lucifer-cgl/XU-AI-Assistant/releases/latest) 的附件中。
